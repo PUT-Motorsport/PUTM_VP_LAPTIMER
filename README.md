@@ -175,24 +175,15 @@ These parameters can be modified in the track configuration headers (`src/track/
 
 **Testing**
 -------
-Clone the repository: 
-```bash
-git clone https://github.com/PUT-Motorsport/PUTM_VP_LAPTIMER.git
-```
 
-Change branch to `dev` (or the target branch you are testing):
-
-```bash
-cd PUTM_VP_LAPTIMER
-git checkout dev
-```
 Build the putm_ws:
 ```bash
 git clone --recurse-submodules git@github.com:PUT-Motorsport/putm_ws.git
 cd putm_ws/src/putm_lap_timer
 git checkout dev
-cd ~/putm_ws
-colcon build --packages-select putm_lap_timer
+cd ../putm_vcl
+git checkout dev
+colcon build --packages-up-to putm_lap_timer
 ```
 
 Enter your built LapTimer workspace
@@ -222,7 +213,7 @@ This package is built using Test-Driven Development (TDD) principles and include
 
 ```bash
 cd ~/putm_ws
-colcon build --packages-select putm_lap_timer
+colcon build --packages-up-to putm_lap_timer
 source install/setup.bash
 colcon test --packages-select putm_lap_timer --event-handlers console_direct+
 ```
