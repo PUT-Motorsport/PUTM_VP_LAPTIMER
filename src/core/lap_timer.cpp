@@ -30,6 +30,7 @@ void LapTimer::updateHeadingAnchor(const GeoPoint & curr_pos)
 
 void LapTimer::onGpsSample(const GpsSample & sample)
 {
+  has_gps_fix_ = true;
   current_pos_ = sample.position;
   double now_s = sample.timestamp_s;
 
@@ -54,8 +55,10 @@ void LapTimer::onGpsSample(const GpsSample & sample)
   logger_.logSessionData(now_s, metrics_.lap_count, current_pos_, current_spd_, state_);
 
   if (state_ != LapState::WAITING_FOR_START) {
-    double time_into_lap_s = now_s - current_lap_start_time_s_;
-    logger_.logLapData(time_into_lap_s, current_pos_, current_spd_, metrics_.delta_time_s);
+    current_time_into_lap_s_ = now_s - current_lap_start_time_s_;
+    logger_.logLapData(current_time_into_lap_s_, current_pos_, current_spd_, metrics_.delta_time_s);
+  } else {
+    current_time_into_lap_s_ = 0.0;
   }
 }
 
@@ -111,9 +114,21 @@ bool LapTimer::resetGate(std::string & out_message)
   gate_ = TrackLoader::calibrateGateInFrontOfCar(current_pos_, last_valid_heading_deg_);
   state_ = LapState::WAITING_FOR_START;
   metrics_ = LapMetrics{};
+  current_time_into_lap_s_ = 0.0;
   sector_tracker_.resetAll();
   logger_.closeLapFile();
 
   out_message = "Start Line Calibrated Successfully!";
   return true;
+}
+
+double LapTimer::getDistanceToGateM() const
+{
+  if (!has_gps_fix_) {
+    return -1.0;
+  }
+  GeoPoint gate_center{};
+  gate_center.lat = (gate_.p1.lat + gate_.p2.lat) * 0.5;
+  gate_center.lon = (gate_.p1.lon + gate_.p2.lon) * 0.5;
+  return GeoMath::haversineDistance(current_pos_, gate_center);
 }

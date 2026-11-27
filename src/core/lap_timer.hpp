@@ -16,6 +16,9 @@ public:
   LapState getState() const {return state_;}
   const Gate & getGate() const {return gate_;}
   std::string getLogDir() const {return logger_.getLogDirPath();}
+  double getCurrentLapTimeS() const {return current_time_into_lap_s_;}
+  bool hasGpsFix() const {return has_gps_fix_;}
+  double getDistanceToGateM() const;
 
 private:
   void onGpsSample(const GpsSample & sample);
@@ -39,4 +42,6 @@ private:
   double last_valid_heading_deg_ = 0.0;
   double current_spd_ = 0.0;
   double current_lap_start_time_s_ = 0.0;
+  double current_time_into_lap_s_ = 0.0;
+  bool has_gps_fix_ = false;
 };

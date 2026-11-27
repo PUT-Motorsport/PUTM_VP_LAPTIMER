@@ -59,19 +59,28 @@ public:
       prev_lap_count_ = m.lap_count;
       prev_best_lap_ms_ = m.best_lap_time_ms;
 
+      const double current_time_into_lap_s = lap_timer_->getCurrentLapTimeS();
+
       switch (state) {
         case LapState::WAITING_FOR_START:
-          RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 2000,
-            "Status: WAITING... Drive to the start line.");
+          if (!lap_timer_->hasGpsFix()) {
+            RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 2000,
+              "Status: WAITING | No GPS data received yet.");
+          } else {
+            RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 1000,
+              "Status: WAITING | Dist to gate: %.1f m | Drive to the start line.",
+              lap_timer_->getDistanceToGateM());
+          }
           break;
         case LapState::RECORDING_REFERENCE_LAP:
           RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 1000,
-            "Lap: %d | (Recording Reference)", m.lap_count);
+            "Lap: %d | Time: %.2f s | (Recording Reference)",
+            m.lap_count, current_time_into_lap_s);
           break;
         case LapState::LAPPING:
           RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 1000,
-            "Lap: %d | Delta: %.3f s | Best: %.3f s",
-            m.lap_count, m.delta_time_s, m.best_lap_time_ms / 1000.0);
+            "Lap: %d | Time: %.2f s | Delta: %.3f s | Best: %.3f s",
+            m.lap_count, current_time_into_lap_s, m.delta_time_s, m.best_lap_time_ms / 1000.0);
           break;
       }
     });
